@@ -1,0 +1,84 @@
+# SMD Ship Detection — Central Configuration
+# All scripts read from this file. Edit here, not in the code.
+
+paths:
+  raw_data: ./data/raw          # Downloaded SMD archives and extracted files
+  dataset: ./smd_plus/SMD_YOLO_dataset_v12  # Final YOLO-format dataset
+
+# SMD-Plus preparation (video → frames + YOLO conversion)
+prepare:
+  smd_plus_dir: ""  # SET THIS: path to folder with VIS_Onboard.zip and VIS_Onshore.zip
+  fps: 2                                         # frame extraction rate
+
+# Dataset download
+download:
+  # SMD official URL (replace with actual if different)
+  url: "https://drive.google.com/uc?export=download&id=1XHJvTNoPmC3LpKQ5NqkXdJFJRBV0zXxP"
+  # Alternative: if you have a local zip, set this path and leave url empty
+  local_zip: ""
+
+# Dataset split ratios (must sum to 1.0)
+split:
+  train: 0.7
+  val: 0.2
+  test: 0.1
+  random_seed: 42
+
+# Category mapping: SMD original label -> our 3-class system (id, name)
+# Labels not listed here are skipped
+class_mapping:
+  # small_craft (id=0)
+  "Speed boat":     {id: 0, name: "small_craft"}
+  "Motor yacht":    {id: 0, name: "small_craft"}
+  "Small boat":     {id: 0, name: "small_craft"}
+  "Boat":           {id: 0, name: "small_craft"}
+  "Buoy":           {id: 0, name: "small_craft"}
+  "Kayak":          {id: 0, name: "small_craft"}
+  "Sail boat":      {id: 0, name: "small_craft"}
+  # medium_vessel (id=1)
+  "Ferry":          {id: 1, name: "medium_vessel"}
+  "Tugboat":        {id: 1, name: "medium_vessel"}
+  "Tug boat":       {id: 1, name: "medium_vessel"}
+  "Barge":          {id: 1, name: "medium_vessel"}
+  "Patrol boat":    {id: 1, name: "medium_vessel"}
+  # large_ship (id=2)
+  "Cargo ship":     {id: 2, name: "large_ship"}
+  "Container ship": {id: 2, name: "large_ship"}
+  "Tanker":         {id: 2, name: "large_ship"}
+  "Vessel/Ship":    {id: 2, name: "large_ship"}
+
+# YOLO class names (index order)
+class_names: ["small_craft", "medium_vessel", "large_ship"]
+nc: 3  # number of classes
+
+# Training parameters
+train:
+  model: "yolov8s.pt"    # pretrained weights (n/s/m/l/x)
+  epochs: 100
+  imgsz: 640
+  batch: 16
+  lr0: 0.01
+  lrf: 0.01              # final lr = lr0 * lrf
+  momentum: 0.937
+  weight_decay: 0.0005
+  warmup_epochs: 3
+  warmup_momentum: 0.8
+  patience: 15           # early stopping
+  device: 0              # GPU device (cpu for CPU only)
+  workers: 4             # dataloader workers
+  cos_lr: true           # cosine LR schedule
+  close_mosaic: 10       # disable mosaic augmentation last N epochs
+  save_period: 10        # save checkpoint every N epochs
+  name: "smd_ship_detect"  # experiment name
+
+# Evaluation parameters
+eval:
+  conf: 0.25             # confidence threshold
+  iou: 0.6               # IoU threshold for NMS
+  max_det: 300           # max detections per image
+
+# Visualization
+visualize:
+  num_samples: 30        # number of test images to annotate
+  conf: 0.25             # min confidence to draw box
+  line_width: 2          # box line width

@@ -1,0 +1,8 @@
+Evaluation Results (test set)
+========================================
+Model: runs\detect\smd_ship_detect\weights\best.pt
+mAP@50:    0.1217
+mAP@50-95: 0.0554
+AP@50 [small_craft]: 0.0993
+AP@50 [medium_vessel]: 0.0000
+AP@50 [large_ship]: 0.2660
